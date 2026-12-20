@@ -24,7 +24,17 @@ export function SearchBar() {
     onError: (e) => useUI.getState().toast({ text: (e as Error).message, kind: "error" }),
   });
 
-  useEffect(() => { if (open) { setText(view.kind === "search" ? view.q ?? "" : ""); setTimeout(() => input.current?.select(), 0); } }, [open, view.kind, view.q]);
+  // Prefill and select only when the bar opens. Live search below changes view.q
+  // while typing; re-running this then would select (and overwrite) the input.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  useEffect(() => {
+    if (!open) return;
+    const v = viewRef.current;
+    setText(v.kind === "search" ? v.q ?? "" : "");
+    const h = setTimeout(() => input.current?.select(), 0);
+    return () => clearTimeout(h);
+  }, [open]);
   // live search while typing
   useEffect(() => {
     if (!open) return;

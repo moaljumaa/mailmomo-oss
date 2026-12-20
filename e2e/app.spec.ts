@@ -142,6 +142,11 @@ test("keyboard: j/k navigation, archive with e, undo with z", async () => {
 test("search: free text, operators, attachments", async () => {
   await page.keyboard.press("Escape");
   await page.keyboard.press("/");
+  // pausing mid-typing (live search fires) must not select the text, so typing on appends
+  await page.getByTestId("search-input").pressSequentially("pine");
+  await expect(page).toHaveURL(/search/);
+  await page.getByTestId("search-input").pressSequentially("apple");
+  await expect(page.getByTestId("search-input")).toHaveValue("pineapple");
   await page.getByTestId("search-input").fill("pineapple");
   await expect(page).toHaveURL(/search/);
   await expect(page.getByTestId("thread-row")).toHaveCount(1);
